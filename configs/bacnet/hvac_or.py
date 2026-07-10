@@ -1,29 +1,32 @@
-"""Simple BACnet simulator placeholder for HVAC (operating room).
-This script is an illustrative placeholder — for real BACnet simulation use a proper BAC stack (e.g., bacpypes).
-"""
+cat > ~/bacnet_scan.py << 'EOF'
+#!/usr/bin/env python3
+import asyncio
+import BAC0
 
-import time
-import logging
+async def main():
+    # koneksi async
+    bacnet = await BAC0.start(ip='127.0.0.1/32', port=47809)
+    await asyncio.sleep(2)
 
-logging.basicConfig(level=logging.INFO)
+    print("\n=== DISCOVERY: Who-Is ===")
+    bacnet.whois()
+    await asyncio.sleep(2)
+    print("Device ditemukan:", bacnet.devices)
 
-class HVACSimulator:
-    def __init__(self, device_id=1001):
-        self.device_id = device_id
-        self.temperature = 21.0
-        self.mode = 'AUTO'
+    print("\n=== MEMBACA HVAC ruang operasi ===")
+    target = '127.0.0.1:47808'
+    try:
+        p = await bacnet.read(f'{target} analogValue 1 presentValue')
+        print(f"  Tekanan ruang (AV1) = {p} Pa")
+        t = await bacnet.read(f'{target} analogValue 2 presentValue')
+        print(f"  Suhu setpoint (AV2) = {t} C")
+        f = await bacnet.read(f'{target} binaryValue 1 presentValue')
+        print(f"  Supply fan (BV1)    = {f}")
+    except Exception as e:
+        print("  Error baca:", e)
 
-    def step(self):
-        # Simulate small fluctuations
-        self.temperature += 0.1 if self.mode == 'HEAT' else -0.05
-        logging.info("HVAC[%s] temperature=%.2f mode=%s", self.device_id, self.temperature, self.mode)
+    await bacnet.disconnect()
 
-    def set_mode(self, mode):
-        self.mode = mode
-        logging.info("HVAC[%s] set mode=%s", self.device_id, self.mode)
-
-if __name__ == '__main__':
-    sim = HVACSimulator()
-    for _ in range(10):
-        sim.step()
-        time.sleep(1)
+asyncio.run(main())
+EOF
+python3 ~/bacnet_scan.py
