@@ -1,0 +1,19 @@
+# .gitignore for Python / Docker / VSCode
+__pycache__/
+*.py[cod]
+*.egg-info/
+.env
+.env.*
+venv/
+.env/
+
+# VSCode
+.vscode/
+
+# Docker
+docker-compose.override.yml
+*.log
+
+# System
+.DS_Store
+Thumbs.db
