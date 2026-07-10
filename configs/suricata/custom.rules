@@ -1,10 +1,1 @@
-# Suricata custom rules for detecting Modbus write requests (example)
-
-# Detect Modbus function 0x06 (Write Single Register) over TCP/502
-alert tcp any any -> any 502 (msg:"MODBUS Write Single Register (Function 06)"; flow:to_server,established; content:"\x00\x06"; offset:2; depth:2; classtype:attempted-admin; sid:1000001; rev:1;)
-
-# Detect Modbus function 0x10 (Write Multiple Registers)
-alert tcp any any -> any 502 (msg:"MODBUS Write Multiple Registers (Function 16)"; flow:to_server,established; content:"\x00\x10"; offset:2; depth:2; classtype:attempted-admin; sid:1000002; rev:1;)
-
-# Note: These rules are simplistic and match the Modbus PDU function code at a fixed offset for TCP.
-# In production, tune the rules by profiling capture traffic, adding thresholds, and using proper flow/context.
+alert tcp any any -> any 502 (msg:"OT ALERT: Modbus Write Single Register terdeteksi"; flow:to_server,established; content:"|00 00|"; offset:2; depth:2; content:"|06|"; offset:7; depth:1; sid:1000001; rev:1;)
