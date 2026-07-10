@@ -1,0 +1,17 @@
+# Buat file dump DICOM dengan data pasien palsu, lalu konversi ke .dcm
+cat > pasien.dump << 'EOF'
+(0008,0016) UI [1.2.840.10008.5.1.4.1.1.7]     # SOPClassUID (Secondary Capture)
+(0008,0018) UI [1.2.3.4.5.6.7.8.9.100]         # SOPInstanceUID
+(0008,0020) DA [20260710]                        # StudyDate
+(0008,0060) CS [OT]                              # Modality
+(0010,0010) PN [BUDI^SANTOSO]                    # PatientName
+(0010,0020) LO [RS-12345]                        # PatientID
+(0010,0030) DA [19800515]                        # PatientBirthDate
+(0010,0040) CS [M]                               # PatientSex
+(0008,1030) LO [CT Kepala - Dugaan Tumor]        # StudyDescription
+(0020,000D) UI [1.2.3.4.5.6.7.8.9.1]             # StudyInstanceUID
+(0020,000E) UI [1.2.3.4.5.6.7.8.9.2]             # SeriesInstanceUID
+EOF
+
+# konversi dump -> file DICOM
+dump2dcm pasien.dump pasien.dcm
