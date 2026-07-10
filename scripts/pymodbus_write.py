@@ -1,21 +1,15 @@
-# Safe example: pymodbus script to write a single register
-# WARNING: Run only in an isolated lab environment with permission.
-
-from pymodbus.client.sync import ModbusTcpClient
-
-HOST = '10.10.20.10'
-PORT = 502
-UNIT = 1
-ADDRESS = 40001  # Modbus address (example)
-VALUE = 1
-
-if __name__ == '__main__':
-    client = ModbusTcpClient(HOST, port=PORT)
-    if client.connect():
-        print(f'Connected to {HOST}:{PORT}')
-        # Write single holding register (function 6)
-        result = client.write_register(ADDRESS, VALUE, unit=UNIT)
-        print('Result:', result)
-        client.close()
-    else:
-        print('Failed to connect — ensure this is run in the isolated lab')
+from pymodbus.client import ModbusTcpClient
+c = ModbusTcpClient('10.10.20.102', port=502)
+c.connect()
+# reset ke normal dulu (tekanan negatif)
+c.write_register(100, 0)
+import time; time.sleep(0.5)
+r = c.read_coils(0, count=2)
+print('NORMAL (tekanan 0) -> exhaust_fan, alarm =', r.bits[:2])
+# SERANGAN
+c.write_register(100, 20)
+print('>>> SERANGAN: tulis tekanan +20')
+time.sleep(0.5)
+r = c.read_coils(0, count=2)
+print('SESUDAH serangan   -> exhaust_fan, alarm =', r.bits[:2])
+c.close()
