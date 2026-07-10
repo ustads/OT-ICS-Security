@@ -1,25 +1,23 @@
---8<--
-Berikut contoh program ladder/ST sederhana untuk OpenPLC yang mensimulasikan kontrol tekanan ruang isolasi.
+cat > ~/isolation_room.st << 'EOF'
+PROGRAM main
+  VAR
+    pressure_sensor AT %QW100 : INT;
+    exhaust_fan AT %QX0.0 : BOOL;
+    alarm AT %QX0.1 : BOOL;
+  END_VAR
+  IF pressure_sensor > 0 THEN
+    exhaust_fan := TRUE;
+    alarm := TRUE;
+  ELSE
+    exhaust_fan := FALSE;
+    alarm := FALSE;
+  END_IF;
+END_PROGRAM
 
-Catatan: ini contoh ringkas & hanya untuk tujuan lab. Sesuaikan dengan runtime OpenPLC.
---8<--
-
-PROGRAM IsolationRoom
-VAR
-    pressure   : REAL;    // tekanan saat ini (simulated)
-    setpoint   : REAL := 1.0; // target tekanan (kPa)
-    pump_on    : BOOL;
-END_VAR
-
-// Simple proportional control (simulated)
-pressure := pressure + (REAL_TO_DINT((TO_REAL(pump_on)*0.1) - 0.05));
-
-IF pressure < setpoint THEN
-    pump_on := TRUE;
-ELSE
-    pump_on := FALSE;
-END_IF;
-
-// Output mapping (platform-specific)
-// %QX0.0 := pump_on;
---8<--
+CONFIGURATION Config0
+  RESOURCE Res0 ON PLC
+    TASK task0(INTERVAL := T#100ms, PRIORITY := 0);
+    PROGRAM instance0 WITH task0 : main;
+  END_RESOURCE
+END_CONFIGURATION
+EOF
